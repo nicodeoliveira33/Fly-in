@@ -22,10 +22,10 @@ clean:
 	@echo " 🧹 Deleting cache files..."
 	@find . -type d -name "__pycache__" -exec rm -rf {} +
 	@find . -type d -name ".mypy_cache" -exec rm -rf {} +
-	@echo " 🗑️ Cache files deleted!"
+	@echo " 🗑️  Cache files deleted!"
 
 lint:
-	@echo " Checking mypy and flake8..."
+	@echo " 👁️ Checking mypy and flake8..."
 	@$(BIN)/flake8 . --extend-exclude=.venv
 	@$(BIN)/mypy . --warn-return-any --warn-unused-ignores \
 	--ignore-missing-imports \
