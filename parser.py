@@ -8,29 +8,6 @@ class ParseError(Exception):
 class Parser:
     """Parser to read and validate map file."""
 
-    def _parse_nb_drones(self, graph: Graph,
-                         value: str, number: int) -> None:
-        """Parse and validate the nb_drones value.
-
-        Args:
-            graph: Graph being built.
-            value: Text after colon.
-            number: Number of line in map file.
-        """
-        if graph.nb_drones != 0:
-            raise ParseError(
-                f"line {number}: nb_drones defined more than once")
-        try:
-            drones = int(value)
-        except ValueError:
-            raise ParseError(f"line {number}: "
-                             "number of drones must be an integer")
-        if drones < 1:
-            raise ParseError(
-                f"line {number}: "
-                "number of drones must be positive")
-        graph.nb_drones = drones
-
     def parse(self, file_path: str) -> Graph:
         """Parse and validate the map file.
 
@@ -56,3 +33,26 @@ class Parser:
                         f"line {number}: first line must define nb_drones")
                 print(number, parts[0])
         return graph
+
+    def _parse_nb_drones(self, graph: Graph,
+                         value: str, number: int) -> None:
+        """Parse and validate the nb_drones value.
+
+        Args:
+            graph: Graph being built.
+            value: Text after colon.
+            number: Number of line in map file.
+        """
+        if graph.nb_drones != 0:
+            raise ParseError(
+                f"line {number}: nb_drones defined more than once")
+        try:
+            drones = int(value)
+        except ValueError:
+            raise ParseError(f"line {number}: "
+                             "number of drones must be an integer")
+        if drones < 1:
+            raise ParseError(
+                f"line {number}: "
+                "number of drones must be positive")
+        graph.nb_drones = drones
