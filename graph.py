@@ -11,6 +11,7 @@ class Graph:
         self.connections: dict[str, list[Connection]] = {}
         self.start: Zone | None = None
         self.end: Zone | None = None
+        self.nb_drones: int = 0
 
     def add_zone(self, zone: Zone) -> None:
         """Add zone to graph, without connection.
