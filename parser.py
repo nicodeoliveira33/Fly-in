@@ -27,6 +27,9 @@ class Parser:
                 if len(parts) < 2:
                     raise ParseError(f"line {number}: missing colon")
                 if parts[0] == "nb_drones":
+                    if graph.nb_drones != 0:
+                        raise ParseError(
+                            f"line {number}: nb_drones defined more than once")
                     try:
                         drones = int(parts[1])
                     except ValueError:
@@ -37,5 +40,8 @@ class Parser:
                             f"line {number}: "
                             "number of drones must be positive")
                     graph.nb_drones = drones
+                elif graph.nb_drones == 0:
+                    raise ParseError(
+                        f"line {number}: first line must define nb_drones")
                 print(number, parts[0])
         return graph
