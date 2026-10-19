@@ -1,5 +1,5 @@
 from graph import Graph
-from zone import Zone
+from zone import Zone, ZoneType
 
 
 class ParseError(Exception):
@@ -66,7 +66,7 @@ class Parser:
         graph.nb_drones = drones
 
     def _parse_zone(self, graph: Graph, prefix: str,
-                    value: str, number: int) -> Zone:
+                    value: str, number: int) -> None:
         """Parse and validate zones values.
 
         Args:
@@ -75,8 +75,6 @@ class Parser:
             value: Text after colon.
             number: Number of line in map file.
 
-        Returns:
-            The zone created from the line.
         """
         if prefix == "start_hub" and graph.start is not None:
             raise ParseError(f"line {number}: zone start_hub must be unique")
@@ -98,6 +96,11 @@ class Parser:
         except ValueError:
             raise ParseError(f"line {number}: coordinates must be integers")
         zone = Zone(name, coord_x, coord_y)
+        if len(data) > 1:
+            metadata = self._parse_metadata(data[1],
+                                            ("zone", "color", "max_drones"),
+                                            number)
+            self._apply_zone_metadata(zone, metadata, number)
         if prefix == "start_hub":
             zone.max_drones = graph.nb_drones
             graph.start = zone
@@ -105,4 +108,70 @@ class Parser:
             zone.max_drones = graph.nb_drones
             graph.end = zone
         graph.add_zone(zone)
-        return zone
+
+    def _parse_metadata(self, data: str,
+                        allowed_keys: tuple[str, ...],
+                        number: int) -> dict[str, str]:
+        """Parse and validate metadata.
+
+        Args:
+            data: Values after [ .
+            allowed_keys: Allowed keys in metadata.
+            number: Number of line in map file.
+
+        Returns:
+            Dict with metadata.
+        """
+        if not data.endswith(']'):
+            raise ParseError(
+                f"line {number}: metadata block must end with ']'")
+        clean_data = data[:-1].split()
+        if not clean_data:
+            raise ParseError(
+                f"line {number}: empty metadata block")
+        metadata: dict[str, str] = {}
+        for tag in clean_data:
+            try:
+                key, value = tag.split("=", 1)
+            except ValueError:
+                raise ParseError(
+                    f"line {number}: metadata must contain key=value")
+            if key not in allowed_keys:
+                raise ParseError(f"line {number}: invalid key: {key}")
+            if key in metadata:
+                raise ParseError(
+                    f"line {number}: repeated key: {key}")
+            if not value:
+                raise ParseError(
+                    f"line {number}: empty value for key: {key}")
+            metadata[key] = value
+        return metadata
+
+    def _apply_zone_metadata(self,
+                             zone: Zone,
+                             data: dict[str, str], number: int) -> None:
+        """Apply metadata in zone.
+
+        Args:
+            zone: Zone being built.
+            data: Metadata keys and values.
+            number: Line number in map file.
+        """
+        if "zone" in data:
+            try:
+                zone.zone_type = ZoneType(data['zone'])
+            except ValueError:
+                raise ParseError(
+                    f"line {number}: invalid zone type {data['zone']}")
+        if "color" in data:
+            zone.color = data["color"]
+        if "max_drones" in data:
+            try:
+                max_drones = int(data["max_drones"])
+            except ValueError:
+                raise ParseError(
+                    f"line {number}: max drones must be positive integer")
+            if max_drones < 1:
+                raise ParseError(
+                    f"line {number}: max drones must be positive integer")
+            zone.max_drones = max_drones
