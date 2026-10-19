@@ -31,6 +31,13 @@ class Parser:
                 elif graph.nb_drones == 0:
                     raise ParseError(
                         f"line {number}: first line must define nb_drones")
+                elif parts[0] in ("hub", "start_hub", "end_hub"):
+                    pass
+                elif parts[0] == "connection":
+                    pass
+                else:
+                    raise ParseError(
+                        f"line {number}: invalid prefix: {parts[0]}")
                 print(number, parts[0])
         return graph
 
