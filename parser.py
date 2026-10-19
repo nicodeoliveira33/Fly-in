@@ -1,4 +1,5 @@
 from graph import Graph
+from zone import Zone
 
 
 class ParseError(Exception):
@@ -32,7 +33,7 @@ class Parser:
                     raise ParseError(
                         f"line {number}: first line must define nb_drones")
                 elif parts[0] in ("hub", "start_hub", "end_hub"):
-                    pass
+                    self._parse_zone(graph, parts[1], number)
                 elif parts[0] == "connection":
                     pass
                 else:
@@ -63,3 +64,32 @@ class Parser:
                 f"line {number}: "
                 "number of drones must be positive")
         graph.nb_drones = drones
+
+    def _parse_zone(self, graph: Graph, value: str, number: int) -> Zone:
+        """Parse and validate zones values.
+
+        Args:
+            graph: Graph being built.
+            value: Text after colon.
+            number: Number of line in map file.
+        Returns:
+            zone: The zone created from the line.
+        """
+        data = value.split('[', 1)
+        name_coord = data[0].split()
+        if len(name_coord) != 3:
+            raise ParseError(f"line {number}: expected <name> <x> <y>")
+        name = name_coord[0]
+        if '-' in name:
+            raise ParseError(
+                f"line {number}: zone names can't use dashes: '-'")
+        if name in graph.zones:
+            raise ParseError(f"line {number}: zone name must be unique")
+        try:
+            coord_x = int(name_coord[1])
+            coord_y = int(name_coord[2])
+        except ValueError:
+            raise ParseError(f"line {number}: coordinates must be integers")
+        zone = Zone(name, coord_x, coord_y)
+        graph.add_zone(zone)
+        return zone
