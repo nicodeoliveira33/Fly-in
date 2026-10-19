@@ -33,7 +33,7 @@ class Parser:
                     raise ParseError(
                         f"line {number}: first line must define nb_drones")
                 elif parts[0] in ("hub", "start_hub", "end_hub"):
-                    self._parse_zone(graph, parts[1], number)
+                    self._parse_zone(graph, parts[0], parts[1], number)
                 elif parts[0] == "connection":
                     pass
                 else:
@@ -65,16 +65,23 @@ class Parser:
                 "number of drones must be positive")
         graph.nb_drones = drones
 
-    def _parse_zone(self, graph: Graph, value: str, number: int) -> Zone:
+    def _parse_zone(self, graph: Graph, prefix: str,
+                    value: str, number: int) -> Zone:
         """Parse and validate zones values.
 
         Args:
             graph: Graph being built.
+            prefix: Zone prefix.
             value: Text after colon.
             number: Number of line in map file.
+
         Returns:
-            zone: The zone created from the line.
+            The zone created from the line.
         """
+        if prefix == "start_hub" and graph.start is not None:
+            raise ParseError(f"line {number}: zone start_hub must be unique")
+        if prefix == "end_hub" and graph.end is not None:
+            raise ParseError(f"line {number}: zone end_hub must be unique")
         data = value.split('[', 1)
         name_coord = data[0].split()
         if len(name_coord) != 3:
@@ -91,5 +98,11 @@ class Parser:
         except ValueError:
             raise ParseError(f"line {number}: coordinates must be integers")
         zone = Zone(name, coord_x, coord_y)
+        if prefix == "start_hub":
+            zone.max_drones = graph.nb_drones
+            graph.start = zone
+        elif prefix == "end_hub":
+            zone.max_drones = graph.nb_drones
+            graph.end = zone
         graph.add_zone(zone)
         return zone
