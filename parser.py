@@ -40,6 +40,12 @@ class Parser:
                 else:
                     raise ParseError(
                         f"line {number}: invalid prefix: {parts[0]}")
+        if graph.nb_drones == 0:
+            raise ParseError("empty map file")
+        if graph.start is None:
+            raise ParseError("must have one start_hub zone")
+        if graph.end is None:
+            raise ParseError("must have one end_hub zone")
         return graph
 
     def _parse_nb_drones(self, graph: Graph,
