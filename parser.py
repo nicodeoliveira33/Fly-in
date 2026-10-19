@@ -1,5 +1,6 @@
 from graph import Graph
 from zone import Zone, ZoneType
+from connection import Connection
 
 
 class ParseError(Exception):
@@ -35,11 +36,10 @@ class Parser:
                 elif parts[0] in ("hub", "start_hub", "end_hub"):
                     self._parse_zone(graph, parts[0], parts[1], number)
                 elif parts[0] == "connection":
-                    pass
+                    self._parse_connection(graph, parts[1], number)
                 else:
                     raise ParseError(
                         f"line {number}: invalid prefix: {parts[0]}")
-                print(number, parts[0])
         return graph
 
     def _parse_nb_drones(self, graph: Graph,
@@ -175,3 +175,53 @@ class Parser:
                 raise ParseError(
                     f"line {number}: max drones must be positive integer")
             zone.max_drones = max_drones
+
+    def _parse_connection(self, graph: Graph, value: str, number: int) -> None:
+        """Parse and validate connection line in map line.
+
+        Args:
+            graph: Graph being built.
+            value: Text after colon.
+            number: Line number in map file.
+        """
+        connect = value.split('[', 1)
+        connect_name = connect[0].split()
+        if len(connect_name) != 1:
+            raise ParseError(
+                f"line {number}: "
+                "expected connection: <zone_a-zone_b> <[metadata]>")
+        names = connect_name[0].split('-')
+        if len(names) != 2:
+            raise ParseError(
+                f"line {number}: "
+                f"connection can only connect two zones: {connect_name[0]}")
+        if names[0] == names[1]:
+            raise ParseError(
+                f"line {number}: "
+                "connection can only connect two different zones")
+        if names[0] not in graph.zones or names[1] not in graph.zones:
+            raise ParseError(
+                f"line {number}: "
+                "connection can only connect two existing zones")
+        zone_a = graph.zones[names[0]]
+        zone_b = graph.zones[names[1]]
+        for connection in graph.connections[zone_a.name]:
+            if connection.other_end(zone_a) is zone_b:
+                raise ParseError(
+                    f"line {number}: no duplicate connections allowed")
+        connection = Connection(zone_a, zone_b)
+        if len(connect) > 1:
+            m_data = self._parse_metadata(connect[1],
+                                          ("max_link_capacity",), number)
+            try:
+                max_link_capacity = int(m_data["max_link_capacity"])
+            except ValueError:
+                raise ParseError(
+                    f"line {number}: "
+                    "max_link_capacity value must be an integer")
+            if max_link_capacity < 1:
+                raise ParseError(
+                    f"line {number}: "
+                    "max_link_capacity value must be a positive integer")
+            connection.max_link_capacity = max_link_capacity
+        graph.add_connection(connection)
