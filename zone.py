@@ -21,3 +21,15 @@ class Zone:
     zone_type: ZoneType = ZoneType.NORMAL
     color: str | None = None
     max_drones: int = 1
+
+    def entry_cost(self) -> int:
+        """Return the turns needed to enter this zone.
+
+        Not meant for blocked zones, which cannot be entered.
+
+        Returns:
+            Turns needed to enter this zone.
+        """
+        if self.zone_type is ZoneType.RESTRICTED:
+            return 2
+        return 1
