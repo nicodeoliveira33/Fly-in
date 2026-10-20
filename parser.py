@@ -106,6 +106,8 @@ class Parser:
             metadata = self._parse_metadata(data[1],
                                             ("zone", "color", "max_drones"),
                                             number)
+            if prefix in ("start_hub", "end_hub"):
+                metadata.pop("max_drones", None)
             self._apply_zone_metadata(zone, metadata, number)
         if prefix == "start_hub":
             zone.max_drones = graph.nb_drones

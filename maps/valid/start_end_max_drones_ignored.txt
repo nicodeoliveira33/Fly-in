@@ -1,0 +1,5 @@
+# start_end_max_drones_ignored
+nb_drones: 2
+start_hub: s 0 0 [max_drones=0 color=green]
+end_hub: g 1 0 [max_drones=abc]
+connection: s-g
