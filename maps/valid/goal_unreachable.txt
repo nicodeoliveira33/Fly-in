@@ -1,0 +1,8 @@
+# gola unreachable
+
+nb_drones: 1
+start_hub: s 0 0
+hub: wall 1 0 [zone=blocked]
+end_hub: g 2 0
+connection: s-wall
+connection: wall-g
