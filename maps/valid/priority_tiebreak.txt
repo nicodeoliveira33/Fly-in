@@ -1,0 +1,11 @@
+# priority tiebrak
+
+nb_drones: 1
+start_hub: s 0 0
+hub: a_normal 1 0
+hub: b_priority 1 1 [zone=priority]
+end_hub: g 2 0
+connection: s-a_normal
+connection: s-b_priority
+connection: a_normal-g
+connection: b_priority-g

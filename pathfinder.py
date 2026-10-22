@@ -6,6 +6,8 @@ from zone import ZoneType
 def find_path(graph: Graph) -> list[str]:
     """Find the lowest-cost path from the start zone to the end zone.
 
+    On equal turn cost, prefer the path with more priority zones.
+
     Args:
         graph: Parsed graph with start and end zones set.
 
@@ -19,14 +21,14 @@ def find_path(graph: Graph) -> list[str]:
         raise ValueError("graph has no start zone")
     if end is None:
         raise ValueError("graph has no end zone")
-    pending: list[tuple[int, str]] = []
-    cost: dict[str, int] = {}
+    pending: list[tuple[int, int, str]] = []
+    cost: dict[str, tuple[int, int]] = {}
     previous: dict[str, str] = {}
 
-    heapq.heappush(pending, (0, start.name))
-    cost[start.name] = 0
+    heapq.heappush(pending, (0, 0, start.name))
+    cost[start.name] = (0, 0)
     while pending:
-        price, name = heapq.heappop(pending)
+        price, non_prior, name = heapq.heappop(pending)
         if name == end.name:
             break
         zone = graph.zones[name]
@@ -36,10 +38,14 @@ def find_path(graph: Graph) -> list[str]:
                 continue
             price_neighbour = neighbour.entry_cost()
             new_price = price + price_neighbour
-            if neighbour.name not in cost or new_price < cost[neighbour.name]:
+            new_non_prior = non_prior + (0 if neighbour.zone_type
+                                         is ZoneType.PRIORITY else 1)
+            if (neighbour.name not in cost
+                    or (new_price, new_non_prior) < cost[neighbour.name]):
                 previous[neighbour.name] = zone.name
-                cost[neighbour.name] = new_price
-                heapq.heappush(pending, (new_price, neighbour.name))
+                cost[neighbour.name] = (new_price, new_non_prior)
+                heapq.heappush(pending,
+                               (new_price, new_non_prior, neighbour.name))
     if end.name not in previous:
         return []
     path: list[str] = []
