@@ -17,3 +17,35 @@ def create_drones(graph: Graph, path: list[str]) -> list[Drone]:
         drone = Drone(drone_id, path)
         drones_list.append(drone)
     return drones_list
+
+
+def simulate(graph: Graph, drones_list: list[Drone]) -> None:
+    """Run simulation turn by turn and print each turn's moves.
+
+    Args:
+        graph: Graph with zones and nb_drones set.
+        drones_list: List of drones to navigate the map.
+    """
+    start = graph.start
+    end = graph.end
+    if start is None:
+        raise ValueError("graph has no start zone")
+    occupancy: dict[str, int] = {}
+    for zone_name in graph.zones:
+        occupancy[zone_name] = 0
+    occupancy[start.name] = graph.nb_drones
+    while not all(drone.is_delivered() for drone in drones_list):
+        moves: list[str] = []
+        for drone in drones_list:
+            if drone.is_delivered():
+                continue
+            current_zone = drone.path[drone.position]
+            next_zone = drone.path[drone.position + 1]
+            target = graph.zones[next_zone]
+            if target is not end and occupancy[next_zone] >= target.max_drones:
+                continue
+            occupancy[current_zone] -= 1
+            occupancy[next_zone] += 1
+            drone.position += 1
+            moves.append(f"D{drone.drone_id}-{next_zone}")
+        print(" ".join(moves))
