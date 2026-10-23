@@ -13,7 +13,7 @@ def main() -> None:
     try:
         graph = parser.parse(sys.argv[1])
         drones = create_drones(graph)
-    except (ParseError, OSError, NoPathError) as error:
+    except (ParseError, OSError, NoPathError, UnicodeDecodeError) as error:
         print(f"Error on map_file: {error}")
         sys.exit(1)
     simulate(graph, drones)
