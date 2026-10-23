@@ -2,6 +2,7 @@ from graph import Graph
 from drone import Drone
 from zone import ZoneType, Zone
 from connection import Connection
+from colors import colorize, DELIVERED_COLOR, FLYING_COLOR
 
 
 def create_drones(graph: Graph, path: list[str]) -> list[Drone]:
@@ -48,7 +49,7 @@ def simulate(graph: Graph, drones_list: list[Drone]) -> None:
             current_zone = drone.path[drone.position]
             if drone.flying:
                 drone.flying = False
-                moves.append(f"D{drone.drone_id}-{current_zone}")
+                moves.append(format_move(drone, graph.zones[current_zone]))
                 continue
             next_zone = drone.path[drone.position + 1]
             target = graph.zones[next_zone]
@@ -65,9 +66,10 @@ def simulate(graph: Graph, drones_list: list[Drone]) -> None:
             drone.position += 1
             if target.zone_type is ZoneType.RESTRICTED:
                 drone.flying = True
-                moves.append(f"D{drone.drone_id}-{current_zone}-{next_zone}")
+                drone_text = colorize(f"D{drone.drone_id}", FLYING_COLOR)
+                moves.append(f"{drone_text}-{current_zone}-{next_zone}")
                 continue
-            moves.append(f"D{drone.drone_id}-{next_zone}")
+            moves.append(format_move(drone, target))
         print(" ".join(moves))
 
 
@@ -89,3 +91,19 @@ def find_connection(graph: Graph, zone_a: Zone, zone_b: Zone) -> Connection:
         if connection.other_end(zone_a) is zone_b:
             return connection
     raise ValueError(f"no connection between {zone_a.name} and {zone_b.name}")
+
+
+def format_move(drone: Drone, zone: Zone) -> str:
+    """Return the colored text of a move.
+
+    Args:
+        drone: Drone navigating the map.
+        zone: Zone the drone has just entered.
+
+    Returns:
+        Formatted text to print.
+    """
+    drone_color = DELIVERED_COLOR if drone.is_delivered() else None
+    drone_text = colorize(f"D{drone.drone_id}", drone_color)
+    zone_text = colorize(zone.name, zone.color)
+    return f"{drone_text}-{zone_text}"
