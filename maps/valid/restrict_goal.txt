@@ -1,0 +1,6 @@
+# restricted goal
+
+nb_drones: 2
+start_hub: s 0 0
+end_hub: g 1 0 [zone=restricted]
+connection: s-g

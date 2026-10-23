@@ -11,5 +11,5 @@ class Drone:
     flying: bool = False
 
     def is_delivered(self) -> bool:
-        """Return True if drone has reached the end zone."""
-        return self.position == len(self.path) - 1
+        """Return True if drone has landed in the end zone."""
+        return self.position == len(self.path) - 1 and not self.flying

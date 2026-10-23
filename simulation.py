@@ -1,5 +1,6 @@
 from graph import Graph
 from drone import Drone
+from zone import ZoneType
 
 
 def create_drones(graph: Graph, path: list[str]) -> list[Drone]:
@@ -40,6 +41,10 @@ def simulate(graph: Graph, drones_list: list[Drone]) -> None:
             if drone.is_delivered():
                 continue
             current_zone = drone.path[drone.position]
+            if drone.flying:
+                drone.flying = False
+                moves.append(f"D{drone.drone_id}-{current_zone}")
+                continue
             next_zone = drone.path[drone.position + 1]
             target = graph.zones[next_zone]
             if target is not end and occupancy[next_zone] >= target.max_drones:
@@ -47,5 +52,9 @@ def simulate(graph: Graph, drones_list: list[Drone]) -> None:
             occupancy[current_zone] -= 1
             occupancy[next_zone] += 1
             drone.position += 1
+            if target.zone_type is ZoneType.RESTRICTED:
+                drone.flying = True
+                moves.append(f"D{drone.drone_id}-{current_zone}-{next_zone}")
+                continue
             moves.append(f"D{drone.drone_id}-{next_zone}")
         print(" ".join(moves))
