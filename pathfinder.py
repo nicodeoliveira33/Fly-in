@@ -3,20 +3,28 @@ from graph import Graph
 from zone import ZoneType
 
 
-def find_path(graph: Graph) -> list[str]:
+class NoPathError(Exception):
+    """Raised when the end zone can't be reached."""
+
+
+def find_path(graph: Graph, load: dict[str, int]) -> list[str]:
     """Find the lowest-cost path from the start zone to the end zone.
 
     On equal turn cost, prefer the path with more priority zones.
 
+    Each zone's cost includes the expected wait from the drones
+    already planned through it.
+
     Args:
         graph: Parsed graph with start and end zones set.
+        load: Planned number of drones passing through each zone.
 
     Returns:
-        Zone names from start to end, or an empty list if the end
-        cannot be reached.
+        Zone names from start to end.
 
     Raises:
         ValueError: If the graph has no start or end zone.
+        NoPathError: If the end zone cannot be reached from the start zone.
     """
     start = graph.start
     end = graph.end
@@ -39,7 +47,8 @@ def find_path(graph: Graph) -> list[str]:
             neighbour = connection.other_end(zone)
             if neighbour.zone_type is ZoneType.BLOCKED:
                 continue
-            price_neighbour = neighbour.entry_cost()
+            expected_wait = load.get(neighbour.name, 0) // neighbour.max_drones
+            price_neighbour = neighbour.entry_cost() + expected_wait
             new_price = price + price_neighbour
             new_non_prior = non_prior + (0 if neighbour.zone_type
                                          is ZoneType.PRIORITY else 1)
@@ -50,7 +59,7 @@ def find_path(graph: Graph) -> list[str]:
                 heapq.heappush(pending,
                                (new_price, new_non_prior, neighbour.name))
     if end.name not in previous:
-        return []
+        raise NoPathError(f"no path from {start.name} to {end.name}")
     path: list[str] = []
     current = end.name
     while current != start.name:

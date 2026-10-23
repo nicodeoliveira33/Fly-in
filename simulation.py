@@ -1,22 +1,30 @@
 from graph import Graph
 from drone import Drone
+from pathfinder import find_path
 from zone import ZoneType, Zone
 from connection import Connection
 from colors import colorize, DELIVERED_COLOR, FLYING_COLOR
 
 
-def create_drones(graph: Graph, path: list[str]) -> list[Drone]:
-    """Create drones to navigate the map.
+def create_drones(graph: Graph) -> list[Drone]:
+    """Create the drones, giving each one a path that accounts
+    for the drones planned before it.
 
     Args:
         graph: Graph with nb_drones set.
-        path: Shared route to be taken by the drones.
 
     Returns:
         List of created drones.
+
+    Raises:
+        NoPathError: If the end zone cannot be reached from the start zone.
     """
     drones_list: list[Drone] = []
+    load: dict[str, int] = {}
     for drone_id in range(1, graph.nb_drones + 1):
+        path = find_path(graph, load)
+        for zone_name in path[1:-1]:
+            load[zone_name] = load.get(zone_name, 0) + 1
         drone = Drone(drone_id, path)
         drones_list.append(drone)
     return drones_list

@@ -1,5 +1,5 @@
 import sys
-from pathfinder import find_path
+from pathfinder import NoPathError
 from parser import Parser, ParseError
 from simulation import create_drones, simulate
 
@@ -12,14 +12,10 @@ def main() -> None:
     parser = Parser()
     try:
         graph = parser.parse(sys.argv[1])
-    except (ParseError, OSError) as error:
+        drones = create_drones(graph)
+    except (ParseError, OSError, NoPathError) as error:
         print(f"Error on map_file: {error}")
         sys.exit(1)
-    path = find_path(graph)
-    if not path:
-        print("Error: no path from start to end")
-        sys.exit(1)
-    drones = create_drones(graph, path)
     simulate(graph, drones)
 
 
