@@ -26,6 +26,9 @@ def simulate(graph: Graph, drones_list: list[Drone]) -> None:
     Args:
         graph: Graph with zones and nb_drones set.
         drones_list: List of drones to navigate the map.
+
+    Raises:
+        ValueError: If the graph has no start zone.
     """
     start = graph.start
     end = graph.end

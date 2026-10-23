@@ -14,6 +14,9 @@ def find_path(graph: Graph) -> list[str]:
     Returns:
         Zone names from start to end, or an empty list if the end
         cannot be reached.
+
+    Raises:
+        ValueError: If the graph has no start or end zone.
     """
     start = graph.start
     end = graph.end
