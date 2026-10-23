@@ -1,6 +1,7 @@
 from graph import Graph
 from drone import Drone
-from zone import ZoneType
+from zone import ZoneType, Zone
+from connection import Connection
 
 
 def create_drones(graph: Graph, path: list[str]) -> list[Drone]:
@@ -40,6 +41,7 @@ def simulate(graph: Graph, drones_list: list[Drone]) -> None:
     occupancy[start.name] = graph.nb_drones
     while not all(drone.is_delivered() for drone in drones_list):
         moves: list[str] = []
+        link_usage: dict[str, int] = {}
         for drone in drones_list:
             if drone.is_delivered():
                 continue
@@ -52,6 +54,12 @@ def simulate(graph: Graph, drones_list: list[Drone]) -> None:
             target = graph.zones[next_zone]
             if target is not end and occupancy[next_zone] >= target.max_drones:
                 continue
+            connection = find_connection(graph,
+                                         graph.zones[current_zone], target)
+            connect_name = f"{connection.zone_a.name}-{connection.zone_b.name}"
+            if link_usage.get(connect_name, 0) >= connection.max_link_capacity:
+                continue
+            link_usage[connect_name] = link_usage.get(connect_name, 0) + 1
             occupancy[current_zone] -= 1
             occupancy[next_zone] += 1
             drone.position += 1
@@ -61,3 +69,23 @@ def simulate(graph: Graph, drones_list: list[Drone]) -> None:
                 continue
             moves.append(f"D{drone.drone_id}-{next_zone}")
         print(" ".join(moves))
+
+
+def find_connection(graph: Graph, zone_a: Zone, zone_b: Zone) -> Connection:
+    """Find the connection between zones.
+
+    Args:
+        graph: Graph with connections set.
+        zone_a: One end of the connection.
+        zone_b: The other end of the connection.
+
+    Returns:
+        The connection between zone_a and zone_b.
+
+    Raises:
+        ValueError: If connection doesn't exist.
+    """
+    for connection in graph.connections[zone_a.name]:
+        if connection.other_end(zone_a) is zone_b:
+            return connection
+    raise ValueError(f"no connection between {zone_a.name} and {zone_b.name}")
