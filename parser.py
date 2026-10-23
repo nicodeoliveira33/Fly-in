@@ -18,6 +18,9 @@ class Parser:
 
         Returns:
             Graph built from the map file.
+
+        Raises:
+            ParseError: If the map file is invalid.
         """
         graph = Graph()
         with open(file_path) as file:
