@@ -216,10 +216,9 @@ class Parser:
                 "connection can only connect two existing zones")
         zone_a = graph.zones[names[0]]
         zone_b = graph.zones[names[1]]
-        for connection in graph.connections[zone_a.name]:
-            if connection.other_end(zone_a) is zone_b:
-                raise ParseError(
-                    f"line {number}: no duplicate connections allowed")
+        if graph.find_connection(zone_a, zone_b) is not None:
+            raise ParseError(
+                f"line {number}: no duplicate connections allowed")
         connection = Connection(zone_a, zone_b)
         if len(connect) > 1:
             m_data = self._parse_metadata(connect[1],

@@ -30,3 +30,20 @@ class Graph:
         """
         self.connections[connection.zone_a.name].append(connection)
         self.connections[connection.zone_b.name].append(connection)
+
+    def find_connection(self, zone_a: Zone, zone_b: Zone) -> Connection | None:
+        """Find the connection between zones.
+
+        Args:
+            zone_a: One end of the connection.
+            zone_b: The other end of the connection.
+
+        Returns:
+            The connection between zone_a and zone_b.
+
+            Or None if they are not connected.
+        """
+        for connection in self.connections[zone_a.name]:
+            if connection.other_end(zone_a) is zone_b:
+                return connection
+        return None

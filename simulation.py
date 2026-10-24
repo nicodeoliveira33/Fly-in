@@ -2,7 +2,6 @@ from graph import Graph
 from drone import Drone
 from pathfinder import find_path
 from zone import ZoneType, Zone
-from connection import Connection
 from colors import colorize, DELIVERED_COLOR, FLYING_COLOR
 
 
@@ -39,6 +38,7 @@ def simulate(graph: Graph, drones_list: list[Drone]) -> None:
 
     Raises:
         ValueError: If the graph has no start zone.
+        ValueError: if no connection between zones.
     """
     start = graph.start
     end = graph.end
@@ -54,51 +54,36 @@ def simulate(graph: Graph, drones_list: list[Drone]) -> None:
         for drone in drones_list:
             if drone.is_delivered():
                 continue
-            current_zone = drone.path[drone.position]
+            current_z_name = drone.path[drone.position]
+            current_zone = graph.zones[current_z_name]
             if drone.flying:
                 drone.flying = False
-                moves.append(format_move(drone, graph.zones[current_zone]))
+                moves.append(format_move(drone, current_zone))
                 continue
-            next_zone = drone.path[drone.position + 1]
-            target = graph.zones[next_zone]
-            if target is not end and occupancy[next_zone] >= target.max_drones:
+            next_z_name = drone.path[drone.position + 1]
+            next_zone = graph.zones[next_z_name]
+            if (next_zone is not end
+               and occupancy[next_z_name] >= next_zone.max_drones):
                 continue
-            connection = find_connection(graph,
-                                         graph.zones[current_zone], target)
+
+            connection = graph.find_connection(current_zone, next_zone)
+            if connection is None:
+                raise ValueError("no connection between "
+                                 f"{current_z_name} and {next_z_name}")
             connect_name = f"{connection.zone_a.name}-{connection.zone_b.name}"
             if link_usage.get(connect_name, 0) >= connection.max_link_capacity:
                 continue
             link_usage[connect_name] = link_usage.get(connect_name, 0) + 1
-            occupancy[current_zone] -= 1
-            occupancy[next_zone] += 1
+            occupancy[current_z_name] -= 1
+            occupancy[next_z_name] += 1
             drone.position += 1
-            if target.zone_type is ZoneType.RESTRICTED:
+            if next_zone.zone_type is ZoneType.RESTRICTED:
                 drone.flying = True
                 drone_text = colorize(f"D{drone.drone_id}", FLYING_COLOR)
-                moves.append(f"{drone_text}-{current_zone}-{next_zone}")
+                moves.append(f"{drone_text}-{current_z_name}-{next_z_name}")
                 continue
-            moves.append(format_move(drone, target))
+            moves.append(format_move(drone, next_zone))
         print(" ".join(moves))
-
-
-def find_connection(graph: Graph, zone_a: Zone, zone_b: Zone) -> Connection:
-    """Find the connection between zones.
-
-    Args:
-        graph: Graph with connections set.
-        zone_a: One end of the connection.
-        zone_b: The other end of the connection.
-
-    Returns:
-        The connection between zone_a and zone_b.
-
-    Raises:
-        ValueError: If connection doesn't exist.
-    """
-    for connection in graph.connections[zone_a.name]:
-        if connection.other_end(zone_a) is zone_b:
-            return connection
-    raise ValueError(f"no connection between {zone_a.name} and {zone_b.name}")
 
 
 def format_move(drone: Drone, zone: Zone) -> str:
