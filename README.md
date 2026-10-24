@@ -21,17 +21,19 @@ The goal is to deliver every drone in **as few turns as possible**, without ever
 
 ### 🗂️ Project structure
 
-| 📄 File | 🧩 Role |
-|------|------|
-| `fly_in.py` | Entry point: checks the arguments, runs every step, turns errors into messages |
-| `parser.py` | Reads and validates the map file, builds the graph (`ParseError`) |
-| `zone.py` | `ZoneType` enum and `Zone` dataclass (`entry_cost`) |
-| `connection.py` | `Connection` dataclass (`other_end`) |
-| `graph.py` | Zones by name and adjacency list of connections, start and end zones |
-| `pathfinder.py` | Dijkstra with a binary heap (`find_path`, `NoPathError`) |
-| `drone.py` | `Drone` dataclass: id, path, position, in-flight flag |
-| `simulation.py` | Gives each drone a path and runs the simulation turn by turn |
-| `colors.py` | ANSI color codes and `colorize` |
+| 📄 File | 🧱 Class | 🧩 Role |
+|------|------|------|
+| `fly_in.py` | (`main`) | Entry point: checks the arguments, creates the parser and the simulation, turns errors into messages |
+| `parser.py` | `Parser`, `ParseError` | Reads and validates the map file, builds the graph |
+| `zone.py` | `ZoneType`, `Zone` | Zone types, and one zone of the map (`entry_cost`) |
+| `connection.py` | `Connection` | One connection between two zones (`other_end`) |
+| `graph.py` | `Graph` | Zones by name, adjacency list of connections, start and end zones (`find_connection`) |
+| `pathfinder.py` | `Pathfinder`, `NoPathError` | Dijkstra with a binary heap (`find_path`) |
+| `drone.py` | `Drone` | One drone: id, path, position, in-flight flag (`is_delivered`) |
+| `simulation.py` | `Simulation` | Gives each drone a path, then runs the turns (`run`) |
+| `colors.py` | `ColorOutput` | ANSI color codes and output formatting (`colorize`, `format_move`) |
+
+The project is fully object-oriented: apart from `main`, which is the entry point, every function is a method of a class. Each class has one job, and the data it needs lives in its attributes. For example, the `Pathfinder` checks once, when it is created, that the graph has a start and an end zone, and stores them; its searches can then use them without checking again.
 
 ---
 
@@ -121,11 +123,11 @@ A breadth-first search is not enough, because zones have different costs: a path
 - 🥇 **Priority as a tie-break.** The cost is a tuple `(turns, non_priority_zones)`. Python compares tuples element by element, so the number of turns always decides first, and between equal paths the one with more priority zones wins. Giving priority zones a lower cost instead would make a long priority path look shorter than a short normal one.
 - 🌳 **Binary heap.** Pending zones are kept in a `heapq` of `(turns, non_priority, name)`, so the cheapest one is always taken first.
 - 🚫 **No "visited" set.** The cost of entering a zone depends only on that zone, and zones leave the heap in order of increasing cost, so the first time a zone is reached is already its best cost. The rule "only update when the new cost is lower" is enough.
-- 🧱 **No path.** If the end zone cannot be reached, `find_path` raises `NoPathError` and the program stops with a message.
+- 🧱 **No path.** If the end zone cannot be reached, `Pathfinder.find_path` raises `NoPathError` and the program stops with a message.
 
 ### 🔀 Distributing drones across paths
 
-Drones get their paths **one at a time**, in order of ID. Each drone runs Dijkstra on the same graph, but every zone also costs an **expected wait**, based on the drones already planned through it:
+When the `Simulation` is created, drones get their paths **one at a time**, in order of ID. A single `Pathfinder` runs Dijkstra once per drone on the same graph, but every zone also costs an **expected wait**, based on the drones already planned through it:
 
 ```
 cost of entering a zone = entry cost + planned drones // max_drones
@@ -137,7 +139,7 @@ A zone with room for 2 drones only starts to cost a wait when 2 drones are alrea
 
 ### ⏱️ Simulation
 
-Each turn, the drones are handled one at a time, in order of ID. A drone is in one of three states:
+`Simulation.run` repeats turns until every drone is delivered. Each turn, the drones are handled one at a time, in order of ID. A drone is in one of three states:
 
 | 🚁 State | 🎬 What it does this turn |
 |-------|---------------------|
@@ -270,11 +272,14 @@ D3-slow_path1
 | 🔬 Test | ✅ Result |
 |------|--------|
 | `make lint` | flake8 and mypy: no issues |
+| `mypy . --strict` (optional) | No issues |
 | 37 invalid maps (`maps/invalid/`, one error each) | All rejected with the right line and cause, exit code 1 |
-| Valid edge cases (`maps/valid/`): unreachable end, priority tie-break, restricted end zone, drones waiting mid-path, `max_drones` ignored on start/end | Expected output for each |
+| Valid edge cases (`maps/valid/`): unreachable end, priority tie-break, restricted end zone, drones waiting mid-path, `max_drones` ignored on start/end, end hub defined after a connection | Expected output for each |
 | No argument, missing file, directory, binary file | Message and exit code 1, no traceback |
 | Turn counts of the 10 subject maps (`| wc -l`) | See the performance table |
 | Every output checked turn by turn against the subject's rules (zone capacity, link capacity, landing after one turn in the air, moves only along existing connections) | 0 violations on the 10 maps |
+| 1900 randomly generated maps (3 to 12 zones, 1 to 30 drones, random types, capacities and connections), with a 5-second limit each | No hang, no crash, 0 rule violations |
+| 2000 drones on `hard/03` | 2013 turns in about 1.3 s |
 
 ---
 
@@ -298,5 +303,6 @@ AI (Claude) was used as a mentor and reviewer, not as a code generator for the f
 
 - 🧠 Explanation of concepts (Dijkstra, binary heaps, dataclasses, enums, exceptions, ANSI color codes), mostly through questions and worked examples on paper before writing code.
 - 🐛 Code review after each piece: bugs and edge cases were pointed out (for example, a zone counter updated before a drone was allowed to move, or a drone flying to a restricted end zone counted as delivered too early), and I fixed them.
-- 🧪 Testing: suggestions of test maps, and a check of the outputs with an independent validator of the subject's rules (not part of the repository).
+- 🧪 Testing: suggestions of test maps, a check of the outputs with an independent validator of the subject's rules, and a generator of random maps to stress-test the program (neither is part of the repository).
+- 🏗️ Review of the object-oriented refactor: where each function belonged (for example, the connection lookup moved into `Graph` so the parser and the simulation share it).
 - ✍️ Suggestions for docstring wording and commit messages, and a first draft of this README, which I reviewed and rewrote.
