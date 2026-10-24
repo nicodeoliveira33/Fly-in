@@ -1,7 +1,7 @@
 import sys
 from pathfinder import NoPathError
 from parser import Parser, ParseError
-from simulation import create_drones, simulate
+from simulation import Simulation
 
 
 def main() -> None:
@@ -12,11 +12,11 @@ def main() -> None:
     parser = Parser()
     try:
         graph = parser.parse(sys.argv[1])
-        drones = create_drones(graph)
+        simulation = Simulation(graph)
     except (ParseError, OSError, NoPathError, UnicodeDecodeError) as error:
         print(f"Error on map_file: {error}")
         sys.exit(1)
-    simulate(graph, drones)
+    simulation.run()
 
 
 if __name__ == "__main__":
