@@ -210,10 +210,9 @@ class Parser:
             raise ParseError(
                 f"line {number}: "
                 "connection can only connect two different zones")
-        if names[0] not in graph.zones or names[1] not in graph.zones:
-            raise ParseError(
-                f"line {number}: "
-                "connection can only connect two existing zones")
+        for name in names:
+            if name not in graph.zones:
+                raise ParseError(f"line {number}: unknown zone: {name}")
         zone_a = graph.zones[names[0]]
         zone_b = graph.zones[names[1]]
         if graph.find_connection(zone_a, zone_b) is not None:
