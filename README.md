@@ -58,9 +58,10 @@ python3 fly_in.py <map_file>                      # runs without make
 ### 🛠️ Other rules
 
 ```bash
-make debug    # runs the default map under pdb
-make lint     # flake8 + mypy with the flags required by the subject
-make clean    # removes __pycache__ and .mypy_cache
+make debug          # runs the default map under pdb
+make clean          # removes __pycache__ and .mypy_cache
+make lint           # flake8 + mypy with the flags required by the subject
+make lint-strict    # flake8 + mypy --strict (optional rule of the subject)
 ```
 
 ### 🗺️ Map format

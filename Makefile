@@ -25,10 +25,15 @@ clean:
 	@echo " 🗑️  Cache files deleted!"
 
 lint:
-	@echo " 👁️ Checking mypy and flake8..."
+	@echo " 👁️ Checking flake8 and mypy..."
 	@$(BIN)/flake8 . --extend-exclude=.venv
 	@$(BIN)/mypy . --warn-return-any --warn-unused-ignores \
 	--ignore-missing-imports \
 	--disallow-untyped-defs --check-untyped-defs
 
-.PHONY: install run debug clean lint
+lint-strict:
+	@echo " 👁️ Checking flake8 and mypy with '--strict'..."
+	@$(BIN)/flake8 . --extend-exclude=.venv
+	@$(BIN)/mypy . --strict
+
+.PHONY: install run debug clean lint lint-strict
