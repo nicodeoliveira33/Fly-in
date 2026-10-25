@@ -112,6 +112,9 @@ class Parser:
             if prefix in ("start_hub", "end_hub"):
                 metadata.pop("max_drones", None)
             self._apply_zone_metadata(zone, metadata, number)
+        if (prefix in ("start_hub", "end_hub")
+           and zone.zone_type is ZoneType.BLOCKED):
+            raise ParseError(f"line {number}: {prefix} cannot be blocked")
         if prefix == "start_hub":
             zone.max_drones = graph.nb_drones
             graph.start = zone
