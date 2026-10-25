@@ -205,6 +205,7 @@ The output keeps the subject's format and adds ANSI colors, so the simulation ca
 - ⚫ `black` is shown as dark gray, so it stays visible on dark backgrounds.
 - 🌈 A word the terminal cannot show (such as `rainbow`) is printed without color instead of raising an error, since the subject accepts any word as a color.
 - 🔵🟢 Only two drone colors are used, on purpose: blue always means "in the air" and green always means "delivered", whatever the colors of the zones around them.
+- 📄 Colors are only added when the output is a terminal. When it is redirected to a file or piped to another program, the output is plain text in the exact subject format.
 
 ---
 

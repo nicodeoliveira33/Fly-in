@@ -1,5 +1,6 @@
 from zone import Zone
 from drone import Drone
+import sys
 
 
 class ColorOutput:
@@ -44,9 +45,12 @@ class ColorOutput:
 
         Returns:
             Text wrapped in the color's ANSI codes,
-            or unchanged if the color is unknown.
+            or unchanged if the color is unknown
+            or the output is not a terminal.
         """
         if color_name is None:
+            return text
+        if not sys.stdout.isatty():
             return text
         color = ColorOutput.COLOR_CODE.get(color_name)
         if color is None:
