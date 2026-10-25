@@ -105,7 +105,7 @@ Every error raises a `ParseError` with the line number. Among others, the parser
 - 🏷️ duplicate zone names, dashes in names, non-integer coordinates, unknown zone types, non-positive capacities;
 - 🔗 connections to unknown zones, self-loops (`a-a`) and duplicate connections (`a-b` and `b-a` are the same connection);
 - 📭 an empty file (or only comments), a missing start hub, a missing end hub.
-- 🚫 a start or end hub with zone=blocked (no path could ever use it).
+- 🚫 a start or end hub with `zone=blocked` (no path could ever use it).
 
 As the subject asks, `max_drones` on the start and end hubs is ignored (both take `nb_drones`), but their metadata block is still validated.
 
@@ -276,10 +276,10 @@ D3-slow_path1
 |------|--------|
 | `make lint` | flake8 and mypy: no issues |
 | `mypy . --strict` (optional) | No issues |
-| 37 invalid maps (`maps/invalid/`, one error each) | All rejected with the right line and cause, exit code 1 |
+| 39 invalid maps (`maps/invalid/`, one error each) | All rejected with the right line and cause, exit code 1 |
 | Valid edge cases (`maps/valid/`): unreachable end, priority tie-break, restricted end zone, drones waiting mid-path, `max_drones` ignored on start/end, end hub defined after a connection | Expected output for each |
 | No argument, missing file, directory, binary file | Message and exit code 1, no traceback |
-| Turn counts of the 10 subject maps (`| wc -l`) | See the performance table |
+| Turn counts of the 10 subject maps | See the performance table |
 | Every output checked turn by turn against the subject's rules (zone capacity, link capacity, landing after one turn in the air, moves only along existing connections) | 0 violations on the 10 maps |
 | 1900 randomly generated maps (3 to 12 zones, 1 to 30 drones, random types, capacities and connections), with a 5-second limit each | No hang, no crash, 0 rule violations |
 | 2000 drones on `hard/03` | 2013 turns in about 1.3 s |
@@ -307,5 +307,4 @@ AI (Claude) was used as a mentor and reviewer, not as a code generator for the f
 - 🧠 Explanation of concepts (Dijkstra, binary heaps, dataclasses, enums, exceptions, ANSI color codes), mostly through questions and worked examples on paper before writing code.
 - 🐛 Code review after each piece: bugs and edge cases were pointed out (for example, a zone counter updated before a drone was allowed to move, or a drone flying to a restricted end zone counted as delivered too early), and I fixed them.
 - 🧪 Testing: suggestions of test maps, a check of the outputs with an independent validator of the subject's rules, and a generator of random maps to stress-test the program (neither is part of the repository).
-- 🏗️ Review of the object-oriented refactor: where each function belonged (for example, the connection lookup moved into `Graph` so the parser and the simulation share it).
 - ✍️ Suggestions for docstring wording and commit messages, and a first draft of this README, which I reviewed and rewrote.

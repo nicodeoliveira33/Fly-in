@@ -1,6 +1,6 @@
+import sys
 from zone import Zone
 from drone import Drone
-import sys
 
 
 class ColorOutput:
