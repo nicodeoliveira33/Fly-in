@@ -104,6 +104,7 @@ Every error raises a `ParseError` with the line number. Among others, the parser
 - 🏷️ duplicate zone names, dashes in names, non-integer coordinates, unknown zone types, non-positive capacities;
 - 🔗 connections to unknown zones, self-loops (`a-a`) and duplicate connections (`a-b` and `b-a` are the same connection);
 - 📭 an empty file (or only comments), a missing start hub, a missing end hub.
+- 🚫 a start or end hub with zone=blocked (no path could ever use it).
 
 As the subject asks, `max_drones` on the start and end hubs is ignored (both take `nb_drones`), but their metadata block is still validated.
 
