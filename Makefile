@@ -11,8 +11,8 @@ install:
 	@echo " ✅ venv created and dependencies installed!"
 
 run:
-	@echo " ⚙️ Running program..."
-	$(BIN)/python3 $(MAIN) $(MAP)
+	@echo " ⚙️ Running program with: $(MAP)..."
+	@$(BIN)/python3 $(MAIN) $(MAP)
 
 debug:
 	@echo " ⚙️ Running program with Debug (pdb)..."
