@@ -93,7 +93,7 @@ D<ID>-<a>-<b>       a drone in flight from <a> towards the restricted zone <b>
 
 ---
 
-## 🧠 Algorithm
+## 🧠 Algorithm explanation
 
 ### 📖 Parsing
 
